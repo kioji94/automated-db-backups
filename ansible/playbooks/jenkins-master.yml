@@ -87,4 +87,6 @@
 
     - name: Print the initial admin password
       ansible.builtin.debug:
-        msg: "Jenkins initial admin password: {{ jenkins_initial_password.stdout | default('not created yet, check again in a minute') }}"
+        msg: >-
+          Jenkins initial admin password:
+          {{ jenkins_initial_password.stdout | default('not created yet, check again in a minute') }}

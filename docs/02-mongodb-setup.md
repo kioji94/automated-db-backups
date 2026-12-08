@@ -9,7 +9,7 @@ If you used the Terraform path, this is already done: cloud-init ran
 Copy the repo to the server and run the setup script as root:
 
 ```bash
-git clone <your-repo-url> /opt/db-backups   # or scp the folder up
+git clone https://github.com/kioji94/automated-db-backups.git /opt/db-backups   # or scp the folder up
 cd /opt/db-backups
 sudo bash scripts/server-setup.sh
 ```

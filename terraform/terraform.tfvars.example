@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars and fill in your values.
+# terraform.tfvars is gitignored so you never commit your IPs or key names.
+
+region               = "us-east-1"
+project_name         = "advanced-cicd"
+cluster_version      = "1.36"
+node_instance_type   = "t3.medium"
+node_desired_size    = 2
+jenkins_instance_type = "t3.medium"
+agent_instance_type  = "t3.medium"
+
+# Name of an EC2 key pair that already exists in your AWS account (step 2).
+key_name = "my-devops-key"
+
+# Your public IP in CIDR form. Find it with: curl -s ifconfig.me
+ssh_allowed_cidr     = "203.0.113.10/32"
+jenkins_allowed_cidr = "203.0.113.10/32"

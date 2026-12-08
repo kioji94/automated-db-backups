@@ -1,0 +1,33 @@
+name: backup
+
+on:
+  schedule:
+    # Every 12 hours, at 17 minutes past the hour (00:17 and 12:17 UTC).
+    - cron: '17 */12 * * *'
+  workflow_dispatch:  # run it by hand from the Actions tab
+
+permissions: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MongoDB database tools
+        run: |
+          curl -fsSLo /tmp/dbtools.tgz \
+            https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz
+          tar xzf /tmp/dbtools.tgz -C /tmp
+          echo "/tmp/mongodb-database-tools-ubuntu2204-x86_64-100.10.0/bin" >> "$GITHUB_PATH"
+
+      - name: Run backup to Cloudflare R2
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RETENTION_COUNT: "14"
+        run: ./scripts/backup.sh

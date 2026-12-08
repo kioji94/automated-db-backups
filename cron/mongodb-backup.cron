@@ -1,0 +1,7 @@
+# /etc/cron.d/mongodb-backup
+# Run the MongoDB -> R2 backup every 12 hours (00:17 and 12:17 UTC).
+# Secrets live in /etc/db-backups/backup.env (see .env.example), NOT in this file.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+17 */12 * * * root  set -a; . /etc/db-backups/backup.env; set +a; /opt/db-backups/scripts/backup.sh >> /var/log/mongodb-backup.log 2>&1

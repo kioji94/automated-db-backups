@@ -1,0 +1,8 @@
+.env
+backup.env
+*.tar.gz
+/tmp/
+terraform/terraform.tfvars
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+*.pem

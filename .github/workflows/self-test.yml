@@ -1,0 +1,52 @@
+name: self-test
+
+# Secret-free end-to-end test: a throwaway MongoDB service plus a fake S3
+# (moto) inside the job, then the real backup.sh and restore.sh. Runs on
+# every push and by hand; the 12-hour backup schedule stays in backup.yml.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  backup-restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MongoDB shell and database tools
+        run: |
+          curl -fsSLo /tmp/dbtools.tgz \
+            https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz
+          tar xzf /tmp/dbtools.tgz -C /tmp
+          echo "/tmp/mongodb-database-tools-ubuntu2204-x86_64-100.10.0/bin" >> "$GITHUB_PATH"
+          curl -fsSLo /tmp/mongosh.tgz \
+            https://downloads.mongodb.com/compass/mongosh-2.3.1-linux-x64.tgz
+          tar xzf /tmp/mongosh.tgz -C /tmp
+          echo "/tmp/mongosh-2.3.1-linux-x64/bin" >> "$GITHUB_PATH"
+
+      - name: Start fake S3 (moto)
+        run: |
+          python3 -m pip install --quiet 'moto[server]'
+          nohup moto_server -p 5000 > /tmp/moto.log 2>&1 &
+          sleep 5
+
+      - name: Run end-to-end self-test
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017
+          R2_BUCKET: self-test-bucket
+          R2_ENDPOINT: http://127.0.0.1:5000
+          AWS_ACCESS_KEY_ID: test
+          AWS_SECRET_ACCESS_KEY: test
+        run: bash scripts/self-test.sh

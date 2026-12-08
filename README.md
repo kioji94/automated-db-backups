@@ -40,13 +40,35 @@ automated-db-backups/
 
 ## Quick start
 
+0. Optional but recommended first step: push the repo and let the
+   **self-test** pipeline prove the whole backup/restore cycle works, with
+   no secrets at all (see [docs/11](docs/11-ci-self-test.md)).
 1. Read [docs/00-overview.md](docs/00-overview.md), then follow the steps in
    order: server -> MongoDB -> seed data -> R2 bucket -> first manual backup.
 2. Pick ONE scheduler (cron, GitHub Actions, or GitLab CI).
 3. Do the restore drill in [docs/09-restore.md](docs/09-restore.md) at least
    once. A backup you never restored is a hypothesis, not a backup.
 
+## Push to both GitHub and GitLab
 
+Create the empty project on both hosts, then add a single push-remote that
+targets both, so one `git push` updates GitHub and GitLab together:
+
+```bash
+git init
+git add .
+git commit -m "Automated MongoDB backups to Cloudflare R2"
+
+# one origin whose PUSH targets are both hosts
+git remote add origin git@github.com:YOUR_USER/automated-db-backups.git
+git remote set-url --add --push origin git@github.com:YOUR_USER/automated-db-backups.git
+git remote set-url --add --push origin git@gitlab.com:YOUR_USER/automated-db-backups.git
+
+git push -u origin main   # pushes to both at once
+```
+
+Replace `YOUR_USER` with your GitHub/GitLab username (adjust the path if the
+project lives in a group).
 
 ## Secrets
 
